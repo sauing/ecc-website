@@ -1,6 +1,6 @@
 # Tournament experience
 
-Routes: `/tournaments`, `/tournaments/team`, `/tournaments/admin`.
+The public `/tournaments` page now shows the official ECL indoor tournament and links to SportsPlus for registration. The prototype team and admin views remain at `/tournaments/team` and `/tournaments/admin`. The notes below describe the original prototype.
 
 This is an explicitly labelled, public, in-memory prototype. React context shares changes across client-side navigation under the tournament layout. Refresh resets the prototype. There is no authentication, database, payment gateway, email delivery or real booking. Use fictional data only. Admin preview does not grant privileges.
 

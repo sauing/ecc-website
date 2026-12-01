@@ -64,14 +64,13 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 
 ## Tournaments
 
-- [ ] `Demo` — Catalogue, format/period filters and rules dialogs with illustrative dates, fees and fixtures.
-- [ ] `Demo` — Team registration, duplicate detection, separate approval/payment states and waitlist.
+- [x] `Developed` — The public Tournaments page features the 15th ECL Indoor Tape Ball Tournament and links directly to SportsPlus for registration and payment.
 - [ ] `Demo` — Captain portal: entry status, squad editing, simulated checkout, receipt preview and cancellation/refund-pending state.
 - [ ] `Demo` — Tournament admin: draft creation/publishing, capacity-aware approvals, payment filtering, payment/refund updates, CSV export and email-preview feedback.
 - [ ] `Planned` — Real captain/admin authentication, persistent records, transactional capacity reservations and server-side duplicate controls.
 - [ ] `Planned` — Real checkout/refunds, email delivery, fixtures/results and confirmed operational policies/content.
 
-All tournament state is in memory and resets on refresh. Public demo access grants no real administrative privileges. See [tournament scope](docs/tournament-poc.md).
+The captain and admin prototypes use in-memory sample records. See [tournament scope](docs/tournament-poc.md).
 
 ## Club content
 
