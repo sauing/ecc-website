@@ -55,10 +55,10 @@ export default async function Home() {
 
       <section className="sponsors" aria-labelledby="sponsors-title">
         <div className="sponsors-heading">
-          <span>Backing cricket in Eindhoven</span>
+          <span>Backing cricket in Eindhoven area</span>
           <h2 id="sponsors-title"><a href="/partners">Our partners</a></h2>
         </div>
-        <div className="sponsor-list">
+        <div className="partner-logo-row" role="group" aria-label="Club partners">
           {partners.map(partner => <a key={partner.name} href={partner.website} target="_blank" rel="noreferrer" aria-label={`Visit ${partner.name}`}><img src={partner.logo} alt={partner.name} /></a>)}
         </div>
         <a className="sponsor-cta" href="/partners#partnership-enquiry">Become a partner <span>→</span></a>
