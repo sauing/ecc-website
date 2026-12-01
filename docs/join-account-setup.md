@@ -9,7 +9,9 @@ Updated 4 November 2026.
 
 Returning users enter through MY ECC / LOGIN. Approved staff go to `/admin`; other accounts go to `/my-ecc`. Accounts without contact details are asked to complete their profile first.
 
-My ECC has Overview, My profile and Membership navigation. Contact editing saves to the database. Membership currently links to the programme catalogue and club contact page; enrolment, approvals, team assignments and payments are not connected. No fictional membership/payment/statistics records are displayed.
+My ECC has Overview, My profile and Membership navigation. Contact editing saves to the database. In phase 1, the public programme catalogue sends visitors to SportsPlus to select a programme, register, pay and receive confirmation. Purchase records stay in SportsPlus until the future migration. My ECC has no membership or payment sync in this phase.
+
+The six imported programmes have direct SportsPlus registration links. SportsPlus handles sign-in when required. For programmes without a direct link, Register opens ECC’s SportsPlus sign-in.
 
 ## Agreed membership access workflow — not yet implemented
 

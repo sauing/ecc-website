@@ -23,7 +23,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 
 ## Player and membership management
 
-- [x] `Developed` — Public /membership catalogue with seven programmes, descriptions and programme dates.
+- [x] `Developed` — Public and admin membership catalogues show six programmes: four 2027 senior programmes and two junior winter programmes. Junior fees are awaiting confirmation.
 - [ ] `Partial` — Membership types are listed; approved fees, eligibility, availability and some programme dates need confirmation.
 - [x] `Developed` — Account-first /join uses Google sign-in, asks for required postal address and phone, and saves a private profile. Name and verified email are recorded from the authenticated identity. No membership choice or payment is required at signup. Verified locally; production configuration remains separate.
 - [ ] `Planned` — Real registration with server validation, persistent applications and approved policy/guardian requirements.
@@ -31,7 +31,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 - [x] `Developed` — Real /my-ecc member portal with desktop sidebar, mobile navigation, Overview, My profile and Membership views, saved profile details and club links. No fictional membership, payment or player statistics. Checked at 320, 390 and 1280px; tested views have no horizontal overflow.
 - [x] `Developed` — Authenticated member login and own address/phone editing persist to Supabase. Seven isolated database tests cover validation, five agreed fields, existing-account backfill, isolation, persistence, verified-email matching and deletion denial. Admin directory/editing and login-email changes are separate future workflows.
 - [ ] `Planned` — Membership application approval/rejection is planned. No live application workflow or public admin demo remains; on-behalf completion semantics still need agreement.
-- [ ] `Planned` — Programme editing, fee snapshots and member filtering are planned. Reference schema/validation drafts are archived; no programme or membership tables are deployed.
+- [ ] `Partial` — Admin and public programme pages share a catalogue. Admin-only create and delete are implemented and require the Supabase programme migration. Online enrolment and payment are separate.
 - [ ] `Planned` — Season assignments/removal and public squad synchronization are planned; their live module is not connected.
 - [ ] `Planned` — Membership renewal reminders.
 
@@ -39,7 +39,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 
 ## Payments
 
-- [ ] `Planned` — Member registration checkout is not connected; the retired Join demo checkout is removed. No money is collected.
+- [x] `Developed` — Phase 1 Register buttons link the six imported programmes directly to their SportsPlus registration forms. SportsPlus handles sign-in, payment and confirmation. My ECC payment sync is deferred.
 - [ ] `Demo` — Tournament payment status, receipt previews and manual payment/refund simulations using fictional records.
 - [ ] `Planned` — Stripe checkout and verified, idempotent server-side payment webhooks.
 - [ ] `Planned` — Manual payment/refund ledger and balances are planned. Reference schema/validation drafts are archived; no payment table or real transactions are enabled.
