@@ -20,47 +20,57 @@ Copy `.env.example` to `.env.local` and set APP_URL, project URL and publishable
 
 Ordinary password sign-in needs only the publishable key and does not depend on the PIN backend secret. Google sign-in is now connected locally; see [account setup](join-account-setup.md) for its exact callback and production configuration still required. Never disable confirmation project-wide to get around email setup: this shared project also serves other apps.
 
-## Create the two approved accounts
+## Provision the initial administrator
 
-Initial administrators requested by the user:
-
-- info@eindhovencc.com
-- secretary@eindhovencc.com
+The ECC website's highest role is `admin`. The only account approved for that role is `info@eindhovencc.com`. A project owner may add another administrator after the club explicitly approves that specific account.
 
 1. A trusted project owner verifies who controls each staff address outside the website. Public Google account creation grants no staff access.
 2. In Supabase Authentication → Users → Add user → Create new user, enter the exact email and a strong, unique website password. The account owner should enter their password directly, without sharing it in chat. Do not reuse the Zoho mailbox password. Use at least 12 characters for a new password.
 3. Confirm this particular account only after the owner has been verified. Manual confirmation is an explicit owner decision; do not weaken project-wide confirmation settings. Creating the account through the administrative interface avoids sending a confirmation email. An account alone has no ECC access.
-4. Provision only those verified identities with the following owner-run SQL. Review the selected identities before executing the insert:
+4. Provision the verified identity with the following owner-run SQL. Review the selected identity before executing the insert:
 
 ```sql
 select id, email, email_confirmed_at
 from auth.users
-where lower(email) in ('info@eindhovencc.com','secretary@eindhovencc.com');
+where lower(email) = 'info@eindhovencc.com';
 
 insert into public.ecc_web_staff(user_id,role,active)
 select id,'admin',true from auth.users
-where lower(email) in ('info@eindhovencc.com','secretary@eindhovencc.com')
+where lower(email) = 'info@eindhovencc.com'
   and email_confirmed_at is not null;
 ```
 
-Confirm exactly the intended accounts were granted. Current hosted state (4 November 2026): info@eindhovencc.com was created by the user, confirmed, and explicitly granted active administrator access. Secretary provisioning remains pending. No account or role is created automatically by this code. The public Contacts page is never an authorization source.
+To verify the live assignment, run this metadata check in the ECC project's SQL Editor. Expect one active administrator and one confirmed match for the approved address.
+
+```sql
+select count(*) as active_admin_count,
+       count(*) filter (
+         where lower(u.email) = 'info@eindhovencc.com'
+           and u.email_confirmed_at is not null
+       ) as approved_admin_count
+from public.ecc_web_staff s
+left join auth.users u on u.id = s.user_id
+where s.active and s.role = 'admin';
+```
 
 5. Sign in at `/admin`; the server verifies Supabase identity and a fresh access row every time. No session/client metadata grants a role. A non-admin gets an access-required page. Revoking active access also invalidates future PIN logins.
 6. Forgotten-password email is unavailable until email delivery is added. A trusted maintainer must verify the owner and perform a manual reset. The password cannot be retrieved. Supabase, not ECC, owns password storage.
 
 ## Optional separate ECC PIN
 
-After signing in with a password, an admin can set a six-digit ECC PIN for their current private browser. Enrollment and removal require the current password again. Moderators cannot enroll. The PIN never works from a new browser without its cryptographically random HttpOnly device cookie.
+An admin sets one six-digit ECC PIN in Account & security. Saving or removing it requires the current password. On another private browser, tick **Use my admin PIN on this private browser** when signing in with the website password. The same PIN then works there. Moderators cannot enroll or approve a browser.
 
-- Thirty-day credential lifetime; signing in does not extend it.
+- Each browser approval lasts thirty days. Sign in with the password again to renew an approval.
 - Five failed PIN attempts disable that saved credential, including further correct attempts. SQL row locking makes the limit atomic.
-- Password sign-in remains available; reenrollment rotates the browser credential and removes the replaced one.
-- Remove all my ECC PIN quick logins revokes every saved browser credential for that admin.
+- Saving a new PIN revokes all old browser approvals and approves the current browser.
+- Remove all my ECC PIN quick logins clears the PIN and revokes every browser approval.
 - Ordinary sign-out intentionally leaves the trusted-browser PIN available. Remove quick logins to forget browsers.
-- No raw PIN, password or refresh token is saved in ECC tables or localStorage. The table stores a SHA-256 device digest and a per-device HMAC-SHA-256 PIN digest protected by a server-only random key.
+- No raw PIN, password or refresh token is saved in ECC tables or localStorage. The account PIN is stored as a protected digest and the browser holds a separate random device cookie.
 - PIN session issuance refuses users with a verified MFA factor; an MFA challenge flow must be added before combining the features.
 
 ### PIN backend configuration
+
+Apply `202612020002_account_pins.sql` after the staff, device and service-role hardening migrations. Existing browser PINs still work on those browsers. Save the account PIN once in Account & security to start using it on other browsers.
 
 Set these only on the server:
 

@@ -5,14 +5,14 @@ import {PGlite} from "@electric-sql/pglite";
 import {parseProfile} from "../lib/account/profile.ts";
 const db=new PGlite();
 const first="00000000-0000-4000-8000-000000000001",second="00000000-0000-4000-8000-000000000002";
-await db.exec(`create role anon;create role authenticated;create schema auth;
+await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('request.jwt.claim.email',true))$$;
-create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
+create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb,email_confirmed_at timestamptz);
 grant usage on schema auth to authenticated;`);
 await db.exec(await readFile(new URL("../supabase/migrations/202611040003_account_profiles.sql",import.meta.url),"utf8"));
 const backfillId="00000000-0000-4000-8000-000000000003";
-await db.query("insert into auth.users values($1,'Backfill@example.com','{\"full_name\":\"Existing Member\"}')",[backfillId]);
+await db.query("insert into auth.users (id,email,raw_user_meta_data) values($1,'Backfill@example.com','{\"full_name\":\"Existing Member\"}')",[backfillId]);
 await db.query("insert into public.ecc_web_profiles values($1,'Existing Street 12, Test City','+31612345678')",[backfillId]);
 await db.exec(await readFile(new URL("../supabase/migrations/202611040004_profile_identity.sql",import.meta.url),"utf8"));
 async function as(id,role="authenticated"){await db.exec(`reset role;set role ${role}`);await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.email',$2,false)",[id??"",`${id}@example.com`]);}
@@ -50,5 +50,78 @@ test("profile email must match the authenticated identity",async()=>{
  await as(second);
  await assert.rejects(db.query("update public.ecc_web_profiles set email='another@example.com' where user_id=$1",[second]),/row-level security/);
  await assert.rejects(db.query("update public.ecc_web_profiles set full_name='' where user_id=$1",[second]),/check constraint/);
+});
+test("the paged member directory is read-only and restricted to confirmed active admins", async () => {
+  const moderator = "00000000-0000-4000-8000-000000000004";
+  await db.exec("reset role");
+  await db.exec(await readFile(new URL("../supabase/migrations/202611040001_admin_access.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/202612020003_admin_member_directory.sql", import.meta.url), "utf8"));
+  await db.query("update auth.users set email = 'admin@example.com', email_confirmed_at = now() where id = $1", [backfillId]);
+  await db.query("insert into auth.users (id,email,email_confirmed_at) values ($1,'moderator@example.com',now())", [moderator]);
+  await db.query("insert into public.ecc_web_staff values ($1,'admin',true),($2,'moderator',true)", [backfillId, moderator]);
+  await db.exec(`
+    insert into public.ecc_web_profiles (user_id, full_name, email, address, phone)
+    select gen_random_uuid(), 'Test Member ' || n, 'test-' || n || '@example.com', 'Example Street 1', '+31612345678'
+    from generate_series(1, 25) n
+  `);
+  const directory = (offset = 0) => db.query("select * from public.ecc_web_list_member_profiles($1)", [offset]);
+  await as(null, "anon");
+  await assert.rejects(directory(), /permission denied/);
+  await as(null, "service_role");
+  await assert.rejects(directory(), /permission denied/);
+  for (const id of [first, moderator]) {
+    await as(id);
+    await assert.rejects(directory(), /Administrator access required/);
+  }
+  await as(backfillId);
+  assert.equal((await directory()).rows.length, 26);
+  assert.equal((await directory(25)).rows.length, 3);
+  assert.equal((await rows()).length, 1);
+  assert.equal((await db.query("update public.ecc_web_profiles set phone='+31687654321' where user_id=$1 returning user_id", [first])).rows.length, 0);
+  await db.exec("reset role; update auth.users set email_confirmed_at = null where email = 'admin@example.com'");
+  await as(backfillId);
+  await assert.rejects(directory(), /Administrator access required/);
+  await db.exec("reset role; update auth.users set email_confirmed_at = now() where email = 'admin@example.com'; update public.ecc_web_staff set active = false where role = 'admin'");
+  await as(backfillId);
+  await assert.rejects(directory(), /Administrator access required/);
+});
+test("admin member tools search live profiles and guard edits and deletions", async () => {
+  await db.exec("reset role; update public.ecc_web_staff set active = true where role = 'admin'");
+  await db.exec(await readFile(new URL("../supabase/migrations/202612020004_admin_member_profile_tools.sql", import.meta.url), "utf8"));
+  const search = (term) => db.query("select * from public.ecc_web_list_member_profiles(0, $1)", [term]);
+  const change = async (operation, expected, details) => (
+    await db.query("select public.ecc_web_change_member_profile($1, $2, $3::jsonb, $4::jsonb) as saved",
+      [first, operation, JSON.stringify(expected), JSON.stringify(details)])
+  ).rows[0].saved;
+
+  await as(backfillId);
+  const row = (await search(`  ${first.toUpperCase()}@EXAMPLE.COM  `)).rows[0];
+  assert.equal(row.user_id, first);
+  assert.equal((await search("Test Member")).rows.length, 26);
+  assert.equal((await search("%")).rows.length, 0);
+  const before = { fullName: row.full_name, address: row.address, email: row.email, phone: row.phone };
+  const updated = { fullName: "Updated Member", address: "New Example Street 1", phone: "+31687654321", email: "ignored@example.com" };
+
+  await as(first);
+  await assert.rejects(search("Updated Member"), /Administrator access required/);
+  await assert.rejects(change("delete", before, null), /Administrator access required/);
+  await db.query("update public.ecc_web_profiles set address = 'Direct database change' where user_id = $1", [first]);
+  await as(backfillId);
+  assert.equal(await change("update", before, updated), false);
+  assert.equal((await search(row.email)).rows[0].address, "Direct database change");
+  assert.equal(await change("update", { ...before, address: "Direct database change" }, updated), true);
+
+  await as(first);
+  const current = (await rows())[0];
+  assert.equal(current.full_name, updated.fullName);
+  assert.equal(current.phone, updated.phone);
+  assert.equal(current.email, before.email);
+
+  await as(backfillId);
+  assert.equal(await change("delete", before, null), false);
+  assert.equal(await change("delete", { ...updated, email: before.email }, null), true);
+  assert.equal((await search(row.email)).rows.length, 0);
+  await as(first);
+  assert.equal((await rows()).length, 0);
 });
 after(async()=>{await db.close();});

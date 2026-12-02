@@ -8,3 +8,7 @@ export function pinDigest(secret: string, pin: string, pepper: string) {
   if (pepper.length < 43) throw new Error("PIN protection key is not configured.");
   return createHmac("sha256", pepper).update(`ecc-web-pin-v1:${secret}:${pin}`).digest("hex");
 }
+export function accountPinDigest(pin: string, pepper: string) {
+  if (pepper.length < 43) throw new Error("PIN protection key is not configured.");
+  return createHmac("sha256", pepper).update(`ecc-web-account-pin-v1:${pin}`).digest("hex");
+}

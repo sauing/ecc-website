@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { deviceDigest, pinDigest } from "../admin/pin-crypto";
+import { accountPinDigest, deviceDigest, pinDigest } from "../admin/pin-crypto";
 import type { QuickLogin } from "../admin/quick-login";
 import { sessionClient, supabaseAdminAuth } from "./admin-auth";
 
@@ -20,14 +20,29 @@ export const supabaseQuickLogin: QuickLogin = {
     if (error) throw new Error("Quick login is unavailable.");
     return data === true;
   },
-  async enroll(identity, deviceSecret, pin, previousDevice) {
-    const { error } = await privilegedClient().rpc("ecc_web_set_pin", { owner_id: identity.id, device_digest: deviceDigest(deviceSecret), pin_digest: digest(deviceSecret, pin), previous_device: previousDevice ? deviceDigest(previousDevice) : null });
+  async enroll(identity, deviceSecret, pin) {
+    const { error } = await privilegedClient().rpc("ecc_web_set_account_pin", {
+      owner_id: identity.id, device_digest: deviceDigest(deviceSecret), account_digest: accountPinDigest(pin, process.env.AUTH_PIN_SECRET!),
+    });
     if (error) throw new Error("Quick login could not be saved.");
+  },
+  async approveBrowser(identity, deviceSecret, previousDevice) {
+    const { data, error } = await privilegedClient().rpc("ecc_web_approve_pin_browser", {
+      owner_id: identity.id, device_digest: deviceDigest(deviceSecret), previous_device: previousDevice ? deviceDigest(previousDevice) : null,
+    });
+    return !error && data === true;
   },
   async signIn(deviceSecret, pin) {
     const privileged = privilegedClient();
     // Database row lock serializes attempts. Five wrong attempts disable this credential.
-    const { data: userId, error } = await privileged.rpc("ecc_web_claim_pin", { device_digest: deviceDigest(deviceSecret), pin_digest: digest(deviceSecret, pin) });
+    const device = deviceDigest(deviceSecret);
+    const legacyDigest = digest(deviceSecret, pin);
+    let { data: userId, error } = await privileged.rpc("ecc_web_claim_browser_pin", {
+      device_digest: device, device_pin_digest: legacyDigest, account_digest: accountPinDigest(pin, process.env.AUTH_PIN_SECRET!),
+    });
+    if (error?.code === "PGRST202") {
+      ({ data: userId, error } = await privileged.rpc("ecc_web_claim_pin", { device_digest: device, pin_digest: legacyDigest }));
+    }
     if (error) throw new Error("Quick login is unavailable.");
     if (!userId) return false;
     const { data: { user }, error: userError } = await privileged.auth.admin.getUserById(userId);

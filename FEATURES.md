@@ -12,7 +12,11 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 - [x] `Developed` — Personal GitHub repository and automatic Vercel deployment from main. Latest checked deployment: commit 0ff1779.
 - [ ] `Planned` — Separate staging environment and documented environment/secrets management.
 - [ ] `Partial` — Three minimal website tables are deployed: ecc_web_staff for approved access, ecc_web_device_pins for optional browser PIN credentials, and ecc_web_profiles for user ID, full name, verified email snapshot, address and phone. Existing profiles are backfilled; broader business schema remains archived.
-- [ ] `Partial` — Email/password admin login and Google sign-in are connected locally without SMTP. Google identity and initial contact saving were tested by the user. Optional six-digit PIN remains gated by server-key activation. Secretary provisioning and production Google deployment configuration remain pending.
+- [x] `Developed` — Live Supabase checks confirm direct service-role grants were removed from staff and profiles and info@eindhovencc.com is the sole active administrator. The PIN database functions pass local tests.
+- [ ] `Partial` — Admin password login, member Google sign-in and admin PIN quick login were verified on the local site after the Supabase permission change. Production sign-in setup is pending.
+- [ ] `Partial` — Admins can set one PIN and approve another private browser by signing in once with their website password. Local tests passed. The hosted database migration and a browser sign-in test are pending.
+- [x] `Developed` — The club administrator confirmed that admin passwords can be reset.
+- [ ] `Partial` — Next.js 16.4.6 and React 19.3.1 are installed and verified locally. Production build, dependency audit, login route checks and SportsPlus links passed. Deployment is pending.
 - [ ] `Partial` — Current admin/moderator role is checked server-side from ecc_web_staff. PIN login also checks active admin access, expires after 30 days, locks after five failures and supports removing all saved PIN devices. Invitations, access-management UI and business audit workflows are deferred.
 - [ ] `Planned` — GDPR consent, export and deletion tools.
 - [x] `Developed` — MY ECC / LOGIN enters real role-aware authentication: approved staff go to /admin, other accounts go to /my-ecc, and incomplete profiles go to contact onboarding. The demo chooser is removed. The retired /admin/preview URL redirects to the protected admin portal.
@@ -27,6 +31,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 - [ ] `Partial` — Membership types are listed; approved fees, eligibility, availability and some programme dates need confirmation.
 - [x] `Developed` — Account-first /join uses Google sign-in, asks for required postal address and phone, and saves a private profile. Name and verified email are recorded from the authenticated identity. No membership choice or payment is required at signup. Verified locally; production configuration remains separate.
 - [ ] `Planned` — Real registration with server validation, persistent applications and approved policy/guardian requirements.
+- [ ] `Planned` — Save unfinished ECC membership applications and show their status in My ECC. Members can return to the last saved step, including an unpaid checkout. Activate membership only after payment is confirmed when payment is required and any club approval is complete.
 - [ ] `Planned` — Persistent player profiles and individual player season-statistics pages.
 - [x] `Developed` — Real /my-ecc member portal with desktop sidebar, mobile navigation, Overview, My profile and Membership views, saved profile details and club links. No fictional membership, payment or player statistics. Checked at 320, 390 and 1280px; tested views have no horizontal overflow.
 - [x] `Developed` — Authenticated member login and own address/phone editing persist to Supabase. Seven isolated database tests cover validation, five agreed fields, existing-account backfill, isolation, persistence, verified-email matching and deletion denial. Admin directory/editing and login-email changes are separate future workflows.
@@ -35,7 +40,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 - [ ] `Planned` — Season assignments/removal and public squad synchronization are planned; their live module is not connected.
 - [ ] `Planned` — Membership renewal reminders.
 
-- [ ] `Planned` — Member directory, pending applications and guardian records are planned; the live Members section is not connected.
+- [ ] `Partial` — The admin Members page lists and searches My ECC profiles, saves edits to names, phone numbers and addresses, and can delete a profile after confirmation. It reads changes from Supabase while open. The hosted database update and live check are pending.
 
 ## Payments
 

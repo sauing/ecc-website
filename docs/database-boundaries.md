@@ -16,6 +16,8 @@ The PIN table exists only because the requested optional PIN workflow needs revo
 
 PIN credentials reference the website's access table, never unrelated project records. Staff IDs have no foreign key into the shared Supabase auth schema. Browser clients have no access to PIN data; fixed server-only RPCs are the only application interface. No passwords, raw PINs, email codes or refresh tokens are stored in website tables.
 
+The hardening migration `202612020001_limit_ecc_service_role.sql` removes the server role's direct grants on staff and profiles. Login and profile saves use the signed-in user's existing grants. The PIN backend still uses its four function grants and the Supabase Auth admin API. The migration can be applied on its own through the SQL Editor for the current hosted project. It needs the staff and profiles tables and does not require the programme catalogue migration.
+
 ## Moving later
 
 1. Export only ecc_web_staff, ecc_web_profiles and ecc_web_programmes schema/data and the reviewed current migrations. Verify backup and row counts. Never export unrelated shared-project accounts/data.
@@ -30,4 +32,4 @@ The archived full draft under docs/deferred is not a deployable migration or an 
 
 Profiles remain separate from authentication through `lib/account` contracts and `lib/supabase` adapters. The profile identity columns are a readable contact record requested by the club; credentials and verified login email authority remain in Supabase Auth. The API derives name/email and subject from the verified session and accepts only address/phone from the form. Database policies require the subject and email to match the authenticated identity. Owners can read/update their own profile; anonymous users and other account owners cannot access it.
 
-Migration 202611040004 backfills only existing ECC website profile rows from their matching auth identity. It changes no unrelated account or table. Administrative directory/edit permissions and verified-email changes are future workflows. Creating a profile grants neither staff access nor an active cricket membership.
+Migration 202611040004 backfills existing ECC website profile rows from their matching auth identity. The optional read-only directory was introduced by 202612020003. Migration 202612020004 can also be applied on its own after the profile and staff migrations. It lets confirmed, active ECC admins search profiles, change name, address and phone, and delete a profile. Database checks enforce the role on every call and reject changes to a profile that was updated after the admin opened it. The verified email and sign-in account are managed through Supabase Auth. Creating a profile grants neither staff access nor an active cricket membership.
