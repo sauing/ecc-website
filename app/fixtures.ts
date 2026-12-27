@@ -22,6 +22,10 @@ const fixtureTeams = ["ECC1", "ECC2", "ECC3", "ECC4"] as const;
 const fixtureRequestTimeoutMs = 8_000;
 
 export async function getClubFixtures(): Promise<Fixture[]> {
+  // QA branch only: no load traffic may reach the production fixture service.
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL !== 'https://msalbrppeacdtvawtnde.supabase.co') throw new Error('Isolated QA backend required');
+  return fallbackFixtures.map((fixture, index) => ({...fixture, opponent: `QA Opponent ${index + 1}`, homeTeam: `QA Home ${index+1}`, awayTeam: `QA Away ${index+1}`}));
+  /*
   try {
     const results = await Promise.allSettled(
       fixtureTeams.map(async (team) => {
@@ -58,6 +62,9 @@ export async function getClubFixtures(): Promise<Fixture[]> {
   } catch {
     return [];
   }
+}
+
+*/
 }
 
 export function selectFeaturedMatchday(fixtures: Fixture[]) {
