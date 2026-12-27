@@ -1,0 +1,38 @@
+# Temporary QA branch only; never merge. This is a publishable key for a synthetic, isolated project, not a secret.
+name: Isolated performance QA
+on:
+  push:
+    branches: ['qa/isolated-load-20261227']
+    paths: ['.github/workflows/isolated-performance-qa.yml']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://msalbrppeacdtvawtnde.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_kaQ3kI83Fx_ebCK3R7wjGw_Y3ztv4-_
+      QA_LEAGUE_ID: bb3c549e-64a1-4bc1-ab98-cfb2e9f705a5
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Wicketboard isolated API benchmark (200 virtual users)
+        continue-on-error: true
+        run: node load-tests/qa-runner.mjs wicketboard
+      - run: pnpm build
+      - name: ECC actual Next server benchmark (200 virtual users)
+        run: |
+          pnpm start --port 3100 > /tmp/ecc-qa-server.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:3100/api/club-notice >/dev/null && break; sleep 1; done
+          node load-tests/qa-runner.mjs ecc
