@@ -3,7 +3,7 @@ name: Quality
 on:
   pull_request:
   push:
-    branches: [main, hardening/production-readiness]
+    branches: [main, hardening/production-readiness, hardening/concurrent-load]
 
 permissions:
   contents: read

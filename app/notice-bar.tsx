@@ -8,16 +8,34 @@ export default function NoticeBar({ notice: providedNotice }: { notice?: ClubNot
   useEffect(() => {
     if (providedNotice !== undefined) return;
     const controller = new AbortController();
+    let timer: number | undefined;
+    let loading = false;
+    const schedule = () => {
+      if (controller.signal.aborted || document.hidden) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(load, 60000 + Math.random() * 5000);
+    };
     const load = async () => {
+      if (loading || document.hidden || controller.signal.aborted) return;
+      loading = true;
       try {
         const response = await fetch("/api/club-notice", { signal: controller.signal });
         if (!response.ok) return;
         const value = await response.json();
         if (!value || (typeof value.message === "string" && (!value.action || (typeof value.action.href === "string" && typeof value.action.label === "string")))) setPublished(value);
       } catch { /* Keep the existing public motto/content when offline. */ }
+      finally { loading = false; schedule(); }
     };
-    void load(); const timer = window.setInterval(load, 60000);
-    return () => { controller.abort(); window.clearInterval(timer); };
+    const onVisibility = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) void load();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    void load();
+    return () => {
+      controller.abort(); window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [providedNotice]);
   const notice = providedNotice === undefined ? published ?? clubNotice : providedNotice;
   const action = notice?.action;
