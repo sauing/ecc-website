@@ -11,7 +11,7 @@ const secret = newDeviceSecret(), device = deviceDigest(secret), correct = pinDi
 await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 grant usage on schema auth to authenticated;`);
-for (const file of ["202611040001_admin_access.sql", "202611040002_admin_device_pins.sql"]) await db.exec(await readFile(new URL(`../supabase/migrations/${file}`,import.meta.url),"utf8"));
+for (const file of ["202611040001_admin_access.sql", "202611040002_admin_device_pins.sql", "20261227200001_index_device_pin_owner.sql"]) await db.exec(await readFile(new URL(`../supabase/migrations/${file}`,import.meta.url),"utf8"));
 await db.query("insert into public.ecc_web_staff values($1,'admin',true),($2,'moderator',true)",[admin,moderator]);
 const service = () => db.exec("reset role; set role service_role");
 const setup = (id=admin, hash=device, pin=correct, previous=null) => db.query("select public.ecc_web_set_pin($1,$2,$3,$4)",[id,hash,pin,previous]);
@@ -72,5 +72,22 @@ test("expired credentials and revoked admin access cannot issue a login",async()
 test("removing all quick logins invalidates saved browser credentials",async()=>{
   await service();await db.query("select public.ecc_web_remove_pins($1)",[admin]);
   assert.equal(await claim(),null);assert.equal(await available(),false);
+});
+test("PIN owner index covers rotation, removal and staff FK cascade without exposing credentials",async()=>{
+  await db.exec("reset role");
+  const {rows}=await db.query("select indexdef from pg_indexes where schemaname='public' and indexname='ecc_web_device_pins_user_id_idx'");
+  assert.equal(rows.length,1);
+  assert.match(rows[0].indexdef,/\(user_id\)/);
+  const fixture="00000000-0000-4000-8000-000000000003";
+  await db.query("insert into public.ecc_web_staff values($1,'admin',true)",[fixture]);
+  const nextDevice=deviceDigest(newDeviceSecret());
+  await service();await setup(fixture,nextDevice,correct);
+  await db.exec("reset role");await db.query("delete from public.ecc_web_staff where user_id=$1",[fixture]);
+  assert.equal((await db.query("select count(*)::int as n from public.ecc_web_device_pins where user_id=$1",[fixture])).rows[0].n,0);
+  for(const role of ["anon","authenticated"]){
+    await db.exec(`reset role; set role ${role}`);
+    await assert.rejects(db.query("select * from public.ecc_web_device_pins"),/permission denied/);
+  }
+  await db.exec("reset role");
 });
 after(async()=>{await db.close();});

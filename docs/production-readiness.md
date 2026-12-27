@@ -52,3 +52,7 @@ Keep this list synchronized across ECC and Wicketboard; the original checklists 
 - Local production build and TypeScript check passed; 15 admin and 7 account tests passed.
 - Mock Supabase endpoint: first request returned 503, SDK retried and recovered; next page response 20 ms. 200 simultaneous warm-cache membership HTTP responses passed, zero additional upstream reads, slowest response 1032 ms on the shared local test host. Not a real Vercel/Supabase or mobile rendering test.
 - Immediate invalidation after an authorized admin mutation is implemented; verify the authenticated admin edit-to-public refresh flow in isolated deployed staging before closing the release gate.
+
+### Database health (review branch)
+- See [database-health.md](database-health.md) for the read-only, scoped operational procedure and database index verification. Keep actual monitoring metrics and private findings outside this public repository.
+- PIN owner index and admin PIN regression test proposed. Verify catalogue schema, authorized admin invalidation and real deployed cache behavior; full sustained 200-user testing and the original release backlog remain open. No production data changes or additional infrastructure.
