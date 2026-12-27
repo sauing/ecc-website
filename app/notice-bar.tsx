@@ -8,7 +8,7 @@ export default function NoticeBar({ notice: providedNotice }: { notice?: ClubNot
   useEffect(() => {
     if (providedNotice !== undefined) return;
     const controller = new AbortController();
-    let timer: ReturnType<typeof window.setTimeout>;
+    let timer: number | undefined;
     let loading = false;
     const schedule = () => {
       if (controller.signal.aborted || document.hidden) return;
