@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { PUBLIC_PROGRAMMES_TAG } from "../../lib/supabase/programmes";
 import { adminAuth } from "../../lib/admin/service";
 import { parseProgramme } from "../../lib/membership-programmes";
 import { sessionClient } from "../../lib/supabase/admin-auth";
@@ -31,6 +32,7 @@ export async function saveProgramme(_previous: string, formData: FormData) {
     return "The catalogue could not be changed. Reload the page before retrying.";
   }
 
+  updateTag(PUBLIC_PROGRAMMES_TAG);
   revalidatePath("/admin");
   revalidatePath("/membership");
   return "";

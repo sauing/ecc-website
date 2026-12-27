@@ -1,13 +1,13 @@
 import { programmeDates, sportsPlusRegistrationLink, sportsPlusRegistrationUrl } from "../../lib/membership-programmes";
-import { readProgrammes } from "../../lib/supabase/programmes";
+import { readPublicProgrammes } from "../../lib/supabase/programmes";
 import TeamHeader from "../teams/team-header";
 import s from "./membership.module.css";
 
 export const metadata = { title: "Membership | Eindhoven Cricket Club", description: "Explore Eindhoven Cricket Club’s membership programmes, season dates and fees." };
-export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function MembershipPage() {
-  const { programmes, state } = await readProgrammes();
+  const { programmes, state } = await readPublicProgrammes();
   return <><TeamHeader /><main className={s.page}>
     <section className={s.hero}>
       <div className={s.heroCopy}><span className={s.eyebrow}>Your club. Your cricket.</span><h1>MEMBERSHIP</h1><p>Find your place at Eindhoven Cricket Club.</p></div>

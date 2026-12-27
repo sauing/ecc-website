@@ -7,7 +7,7 @@
     "build": "node --use-system-ca node_modules/next/dist/bin/next build",
     "start": "node --use-system-ca node_modules/next/dist/bin/next start",
     "typecheck": "tsc --noEmit",
-    "test:admin": "node --test tests/admin-access.test.mjs tests/admin-pin.test.mjs",
+    "test:admin": "node --test tests/admin-access.test.mjs tests/admin-pin.test.mjs tests/rls.test.mjs",
     "test:account": "node --test tests/account-profiles.test.mjs",
     "test:admin:draft": "node --test tests/admin.test.mjs"
   },
