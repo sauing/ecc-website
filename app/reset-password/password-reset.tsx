@@ -43,7 +43,7 @@ export default function PasswordReset() {
 
   if (complete) return <div className={s.form}><p role="status" className={s.success}>Your password has been updated.</p><a className={s.primary} href="/login">Continue to sign in →</a></div>;
 
-  return <form className={s.form} onSubmit={submit}>
+  return <form method="post" className={s.form} onSubmit={submit}>
     <label className={s.field}>New password<input type={show ? "text" : "password"} name="password" autoComplete="new-password" required minLength={10} maxLength={1024} disabled={busy}/></label>
     <label className={s.field}>Confirm new password<input type={show ? "text" : "password"} name="confirmPassword" autoComplete="new-password" required minLength={10} maxLength={1024} disabled={busy}/></label>
     <button className={s.textButton} type="button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide passwords" : "Show passwords"}</button>

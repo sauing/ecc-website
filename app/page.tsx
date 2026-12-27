@@ -59,7 +59,7 @@ export default async function Home() {
           <h2 id="sponsors-title"><a href="/partners">Our partners</a></h2>
         </div>
         <div className="partner-logo-row" role="group" aria-label="Club partners">
-          {partners.map(partner => <a key={partner.name} href={partner.website} target="_blank" rel="noreferrer" aria-label={`Visit ${partner.name}`}><img src={partner.logo} alt={partner.name} /></a>)}
+          {partners.map(partner => <a key={partner.name} href={partner.website} target="_blank" rel="noreferrer" aria-label={`Visit ${partner.name}`}><img loading="lazy" decoding="async" src={partner.logo} alt={partner.name} /></a>)}
         </div>
         <a className="sponsor-cta" href="/partners#partnership-enquiry">Become a partner <span>→</span></a>
       </section>

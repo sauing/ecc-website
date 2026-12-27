@@ -35,7 +35,7 @@ export default function CareerStats({odi,t20}:{odi:Row[];t20:Row[]}) {
         {([["runs","Most career runs","Runs"],["wickets","Most career wickets","Wickets"],["catches","Most career catches","Catches"]] as const).map(([key,title,unit],i)=>{
           const leader = rows.reduce<Row|undefined>((best,r)=>!best || Number(r[key])>Number(best[key]) ? r : best,undefined);
           return <article key={key} className={s.card} data-category={key}>
-            <div className={s.photo}><Image src={`/images/stats/ecc-${["batting","bowling","catching"][i]}.jpg`} alt={`ECC ${["batting","bowling","catching"][i]} action — category photo, not a record-holder portrait`} fill sizes="(max-width: 800px) 90vw, 30vw" /></div>
+            <div className={s.photo}><Image src={`/images/stats/ecc-${["batting","bowling","catching"][i]}.webp`} alt={`ECC ${["batting","bowling","catching"][i]} action — category photo, not a record-holder portrait`} fill sizes="(max-width: 800px) 90vw, 30vw" /></div>
             <div className={s.cardText}><h2>{title}</h2><strong>{leader ? Number(leader[key]).toLocaleString("en-GB") : "—"}</strong><span>{unit}</span><p>{leader ? name(leader.player) : "No records"}</p></div>
           </article>;
         })}

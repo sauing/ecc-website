@@ -22,6 +22,6 @@ export default function PinLogin() {
   if (!available) return null;
   return <div className={s.pinSection}>
     <button type="button" className={s.secondaryLogin} aria-expanded={open} onClick={() => setOpen(!open)}>Use my ECC PIN</button>
-    {open && <form className={s.form} onSubmit={submit}><p>Quick login for this approved browser.</p><label className={s.field}>Six-digit ECC PIN<input type="password" name="pin" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" minLength={6} maxLength={6} required disabled={busy}/></label>{error && <p role="alert" className={s.error}>{error}</p>}<button className={s.primary} disabled={busy}>{busy ? "Signing in…" : "Sign in with PIN →"}</button></form>}
+    {open && <form method="post" className={s.form} onSubmit={submit}><p>Quick login for this approved browser.</p><label className={s.field}>Six-digit ECC PIN<input type="password" name="pin" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" minLength={6} maxLength={6} required disabled={busy}/></label>{error && <p role="alert" className={s.error}>{error}</p>}<button className={s.primary} disabled={busy}>{busy ? "Signing in…" : "Sign in with PIN →"}</button></form>}
   </div>;
 }

@@ -87,9 +87,9 @@ img { max-width:100%; }
 .feature { position: relative; min-height: 340px; overflow: hidden; padding: 34px 42px; color: white; background-position: center; background-size: cover; isolation: isolate; }
 .feature::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(5, 17, 28, .92), rgba(5, 17, 28, .15)); transition: opacity .25s ease; }
 .feature:hover::before { opacity: .78; }
-.feature-fixtures { background-image: url("/images/club-2.jpg"); background-position: center 72%; }
+.feature-fixtures { background-image: url("/images/club-2.webp"); background-position: center 72%; }
 .feature-join { background-image: url("/images/club-3.jpg"); }
-.feature-youth { background-image: url("/images/club-1.jpg"); }
+.feature-youth { background-image: url("/images/club-1.webp"); }
 .feature-number { color: var(--red); font: 700 16px "Barlow Condensed", sans-serif; letter-spacing: .12em; }
 .feature h2 { margin: 42px 0 18px; font: 800 clamp(42px, 4vw, 68px)/.88 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .feature-arrow { font-size: 34px; }

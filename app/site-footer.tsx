@@ -2,7 +2,7 @@ import s from "./site-footer.module.css";
 
 export default function SiteFooter() {
   return <footer className={s.footer}>
-    <a className={s.crest} href="/" aria-label="Eindhoven Cricket Club home"><img src="/images/ecc-logo.png" alt="" /></a>
+    <a className={s.crest} href="/" aria-label="Eindhoven Cricket Club home"><img loading="lazy" decoding="async" src="/images/ecc-logo.png" alt="" /></a>
     <div className={s.columns}>
       <nav className={s.column} aria-label="About the club">
         <h2>About</h2>

@@ -21,7 +21,7 @@ export default function PartnershipEnquiry() {
     setDraft(`mailto:info@eindhovencc.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
   }
 
-  return <form className={s.enquiryForm} onSubmit={prepareEnquiry} onChange={() => setDraft(null)}>
+  return <form method="post" className={s.enquiryForm} onSubmit={prepareEnquiry} onChange={() => setDraft(null)}>
     <div className={s.interests}>
       <fieldset className={s.choices}><legend className={s.srOnly}>Partnership interest</legend>{opportunities.map((opportunity, index) => <label className={s.choice} key={opportunity.title}><input type="radio" name="interest" value={opportunity.title} checked={selected === index} onChange={() => setSelected(index)} /><span>{opportunity.title}</span></label>)}</fieldset>
       <p className={s.opportunityDescription} aria-live="polite">{opportunities[selected].description}</p>

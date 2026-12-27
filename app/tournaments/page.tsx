@@ -22,7 +22,7 @@ export default function Page() {
         <Hero title="Tournaments" kicker="Eindhoven Cricket Club" />
         <div className={`${s.container} ${s.tournamentDetails}`}>
           <article className={s.featured} aria-labelledby="tournament-name">
-            <img className={s.featurePhoto} src="/images/stats/ecc-batting.jpg" alt="Eindhoven Cricket Club players in action" />
+            <img className={s.featurePhoto} src="/images/stats/ecc-batting.webp" alt="Eindhoven Cricket Club players in action" />
             <div className={s.featureCopy}>
               <h2 id="tournament-name">{tournament.name}</h2>
               <div className={s.meta}>

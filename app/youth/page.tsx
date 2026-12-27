@@ -57,7 +57,7 @@ export default function YouthPage() {
       </section>
       <section className={s.memories} aria-labelledby="memories-heading">
         <figure className={s.memoryPrint}>
-          <Image src="/images/youth/meeting-players.jpg" alt="ECC youngsters meeting a cricket player and collecting autographs at the boundary" width={1491} height={1347} sizes="(max-width: 760px) 90vw, 53vw" />
+          <Image src="/images/youth/meeting-players.webp" alt="ECC youngsters meeting a cricket player and collecting autographs at the boundary" width={1491} height={1347} sizes="(max-width: 760px) 90vw, 53vw" />
           <figcaption>Inspiring moments. Lasting memories.</figcaption>
         </figure>
         <div className={s.memoriesCopy}>
@@ -77,7 +77,7 @@ export default function YouthPage() {
             <figcaption>The people behind every innings.</figcaption>
           </figure>
           <figure className={s.boundaryPrint}>
-            <Image src="/images/youth/beyond-the-boundary.jpg" alt="Young ECC fans meeting a cricket player beside the boundary at a cricket event" width={1549} height={1559} sizes="(max-width: 760px) 75vw, 34vw" />
+            <Image src="/images/youth/beyond-the-boundary.webp" alt="Young ECC fans meeting a cricket player beside the boundary at a cricket event" width={1549} height={1559} sizes="(max-width: 760px) 75vw, 34vw" />
             <figcaption>A little closer to the game.</figcaption>
           </figure>
         </div>

@@ -35,7 +35,7 @@ export default function RecoveryRequest() {
     }
   }
 
-  return <form className={s.form} onSubmit={submit}>
+  return <form method="post" className={s.form} onSubmit={submit}>
     <label className={s.field}>Club email<input type="email" name="email" autoComplete="email" required maxLength={254} disabled={busy}/></label>
     {error && <p role="alert" className={s.error}>{error}</p>}
     {message && <p role="status" className={s.success}>{message}</p>}

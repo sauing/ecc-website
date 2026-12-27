@@ -17,7 +17,7 @@ export default function PasswordLogin() {
     } catch { setError("Could not connect. Please try again."); }
     finally { setBusy(false); }
   }
-  return <form className={s.form} onSubmit={submit}>
+  return <form method="post" className={s.form} onSubmit={submit}>
     <label className={s.field}>Club email<input type="email" name="email" autoComplete="username" required maxLength={254} disabled={busy}/></label>
     <label className={s.field}>Password<input type={show ? "text" : "password"} name="password" autoComplete="current-password" required maxLength={1024} disabled={busy}/></label>
     <button className={s.textButton} type="button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide password" : "Show password"}</button>

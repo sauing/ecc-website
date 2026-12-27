@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clubPhotos } from "./club-photos";
 
 const slides = [
   { src: "/images/about/match-action.jpg", title: "Cricket with ambition", caption: "Competitive teams representing Eindhoven across the Dutch cricket pyramid." },
-  { src: "/images/gallery/ground-opening.jpg", title: "Our home in Eindhoven", caption: "A welcoming ground built for competitive and community cricket." },
-  { src: "/images/gallery/champions.jpg", title: "Championship character", caption: "Teams that compete together and celebrate together." },
+  { src: "/images/gallery/ground-opening.webp", title: "Our home in Eindhoven", caption: "A welcoming ground built for competitive and community cricket." },
+  { src: "/images/gallery/champions.webp", title: "Championship character", caption: "Teams that compete together and celebrate together." },
   { src: "/images/gallery/seniors.jpg", title: "Four senior teams", caption: "A pathway for every level of ambition and experience." },
-  { src: "/images/gallery/youth-1.jpg", title: "The next generation", caption: "Youth cricket focused on confidence, friendship and skill." },
+  { src: "/images/gallery/youth-1.webp", title: "The next generation", caption: "Youth cricket focused on confidence, friendship and skill." },
   { src: "/images/gallery/centre-pitch.jpg", title: "Cricket at the centre", caption: "Training facilities and match days in the heart of Eindhoven." },
   { src: "/images/about/community.jpg", title: "Play, belong, grow", caption: "A multicultural club where every generation shares the game." },
   ...clubPhotos,
@@ -16,9 +16,9 @@ const slides = [
 
 const socialPosts = {
   instagram: [
-    { image: "/images/gallery/champions.jpg", copy: "A season built on teamwork, commitment and unforgettable match days." },
+    { image: "/images/gallery/champions.webp", copy: "A season built on teamwork, commitment and unforgettable match days." },
     { image: "/images/gallery/youth-2.jpg", copy: "Youth cricket at ECC: learn the game, make friends and have fun." },
-    { image: "/images/gallery/ground-opening.jpg", copy: "Home is where the crease is. Welcome to Eindhoven Cricket Club." },
+    { image: "/images/gallery/ground-opening.webp", copy: "Home is where the crease is. Welcome to Eindhoven Cricket Club." },
   ],
   facebook: [
     { image: "/images/gallery/seniors.jpg", copy: "Another full weekend of cricket across our senior teams." },
@@ -30,13 +30,23 @@ const socialPosts = {
 export function HomeSections() {
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const [network, setNetwork] = useState<"instagram" | "facebook">("instagram");
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 5500);
+    const gallery = galleryRef.current;
+    if (!gallery || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(gallery);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => { if (!document.hidden) setSlide((current) => (current + 1) % slides.length); }, 5500);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, inView]);
 
   const activeSlide = slides[slide];
 
@@ -55,8 +65,8 @@ export function HomeSections() {
           <a href="/about">Discover our story <span>→</span></a>
         </div>
 
-        <div className="slideshow" aria-label="ECC photo slideshow">
-          <img src={activeSlide.src} alt={"alt" in activeSlide ? activeSlide.alt : activeSlide.title} />
+        <div ref={galleryRef} className="slideshow" aria-label="ECC photo slideshow">
+          <img loading="lazy" decoding="async" src={activeSlide.src} alt={"alt" in activeSlide ? activeSlide.alt : activeSlide.title} />
           <div className="slide-caption">
             <span>{String(slide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
             <h3>{activeSlide.title}</h3>
@@ -87,7 +97,7 @@ export function HomeSections() {
         <div className="social-grid">
           {socialPosts[network].map((post, index) => (
             <article className="social-card" key={`${network}-${post.image}`}>
-              <img src={post.image} alt="ECC club activity" />
+              <img loading="lazy" decoding="async" src={post.image} alt="ECC club activity" />
               <div><span>{network === "instagram" ? "◎" : "f"} @eindhovencc1915</span><p>{post.copy}</p><small>Club update {index + 1}</small></div>
             </article>
           ))}

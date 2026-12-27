@@ -21,7 +21,7 @@ export default function PinSettings({ configured }: { configured: boolean }) {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void update(event.currentTarget, "enroll"); }
   return <div className={s.pinSection}>
     <h2>Optional quick login</h2><p>Create your own six-digit ECC PIN on a private browser. It works for 30 days; five incorrect attempts disable it. Sign-in with your password always remains available.</p>
-    {!configured ? <p>PIN setup is waiting for the maintainer to finish configuration.</p> : <form className={s.form} onSubmit={submit}>
+    {!configured ? <p>PIN setup is waiting for the maintainer to finish configuration.</p> : <form method="post" className={s.form} onSubmit={submit}>
       <label className={s.field}>Current password<input name="password" type="password" autoComplete="current-password" required maxLength={1024} disabled={busy}/></label>
       <div className={s.formGrid}><label className={s.field}>New ECC PIN<input name="pin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" minLength={6} maxLength={6} required disabled={busy}/></label><label className={s.field}>Confirm ECC PIN<input name="confirmPin" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" minLength={6} maxLength={6} required disabled={busy}/></label></div>
       {error && <p role="alert" className={s.error}>{error}</p>}{notice && <p role="status" className={s.success}>{notice}</p>}
