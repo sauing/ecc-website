@@ -1,6 +1,8 @@
 # Tournament experience
 
-The public `/tournaments` page now shows the official ECL indoor tournament and links to SportsPlus for registration. The prototype team and admin views remain at `/tournaments/team` and `/tournaments/admin`. The notes below describe the original prototype.
+The public `/tournaments` page renders each entry in `publishedTournaments` using [TournamentCard](../app/tournaments/tournament-card.tsx). When admin publishing is connected, pass the published records to this same template. Each event supplies its own name, poster, date, description, fee and unit, registration deadline and link, venue and address. Keep the approved ECL layout for every event.
+
+The prototype team and admin views remain at `/tournaments/team` and `/tournaments/admin`. Their sample records stay separate from the public listing. The notes below describe the original prototype.
 
 This is an explicitly labelled, public, in-memory prototype. React context shares changes across client-side navigation under the tournament layout. Refresh resets the prototype. There is no authentication, database, payment gateway, email delivery or real booking. Use fictional data only. Admin preview does not grant privileges.
 

@@ -64,7 +64,7 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 
 ## Tournaments
 
-- [x] `Developed` — The public Tournaments page features the 15th ECL Indoor Tape Ball Tournament and links directly to SportsPlus for registration and payment.
+- [x] `Developed` — The public Tournaments page uses the same layout for each published tournament. The ECL 15th Edition Indoor Tournament links directly to SportsPlus for registration and payment.
 - [ ] `Demo` — Captain portal: entry status, squad editing, simulated checkout, receipt preview and cancellation/refund-pending state.
 - [ ] `Demo` — Tournament admin: draft creation/publishing, capacity-aware approvals, payment filtering, payment/refund updates, CSV export and email-preview feedback.
 - [ ] `Planned` — Real captain/admin authentication, persistent records, transactional capacity reservations and server-side duplicate controls.
