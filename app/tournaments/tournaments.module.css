@@ -27,8 +27,12 @@
   margin-inline: auto;
   border: 1px solid #071b2e22;
   background: #071b2e;
+  overflow-wrap: anywhere;
 }
 .featured + .featured { margin-top:clamp(20px, 4vw, 42px); }
+@container (max-width: 640px) {
+  .featured { grid-template-columns: 1fr; }
+}
 .featurePhoto { width:100%; height:auto; align-self:center; }
 .featureCopy {
   container-type: inline-size;

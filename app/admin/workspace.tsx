@@ -1,4 +1,5 @@
 import type { AdminIdentity } from "../../lib/admin/auth";
+import TournamentManager from "./tournament-manager";
 import MembershipProgrammes from "./membership-programmes";
 import PinSettings from "./pin-settings";
 import s from "./admin.module.css";
@@ -7,6 +8,7 @@ const modules = [
   { id: "members", label: "Members", description: "The club directory, with membership details and contact information." },
   { id: "registrations", label: "Registrations", description: "Review membership applications and record approval decisions." },
   { id: "programmes", label: "Membership programmes", description: "Review membership options and programme dates." },
+  { id: "tournaments", label: "Tournaments", description: "Create tournaments, edit details and publish events on the club website." },
   { id: "payments", label: "Payments", description: "Review payments and outstanding membership balances." },
   { id: "teams", label: "Teams & seasons", description: "Organise members into teams for each season." },
   { id: "notices", label: "Website notices", description: "Prepare announcements for the club website." },
@@ -51,7 +53,7 @@ export default function AdminWorkspace({ identity, section, pinConfigured }: { i
             </div></section>
             <section className={`${s.panel} ${s.clubPanel}`}><span className={s.kicker}>Eindhoven Cricket Club · Since 1915</span><h2>More cricket.<br/>Less paperwork.</h2><p>A home for the people who keep the club moving.</p><a href="/" target="_blank" rel="noreferrer">Visit the club website ↗</a></section>
           </div>
-          <section className={s.panel}><div className={s.sectionHead}><h2>Club administration</h2></div><div className={s.portalModuleGrid}>{allowedModules.map(item => <a key={item.id} href={href(item.id)}><strong>{item.label}<span aria-hidden="true">→</span></strong><span>{item.description}</span><small>{item.id === "programmes" ? "View catalogue" : "Not connected yet"}</small></a>)}</div></section>
+          <section className={s.panel}><div className={s.sectionHead}><h2>Club administration</h2></div><div className={s.portalModuleGrid}>{allowedModules.map(item => <a key={item.id} href={href(item.id)}><strong>{item.label}<span aria-hidden="true">→</span></strong><span>{item.description}</span><small>{item.id === "programmes" ? "View catalogue" : item.id === "tournaments" ? "Manage tournaments" : "Not connected yet"}</small></a>)}</div></section>
         </>}
 
         {selected.id === "settings" && <>
@@ -60,7 +62,8 @@ export default function AdminWorkspace({ identity, section, pinConfigured }: { i
         </>}
 
         {module?.id === "programmes" && <MembershipProgrammes />}
-        {module && module.id !== "programmes" && <section className={`${s.panel} ${s.portalPending}`}><span className={s.kicker}>Next workflow</span><h2>{module.label} is not connected yet</h2><p>This area is ready for the next stage of development. Real records and editing tools will appear here once this workflow is connected.</p><div className={s.rowActions}><a className={s.primary} href="/admin">Back to dashboard</a></div></section>}
+        {module?.id === "tournaments" && <TournamentManager />}
+        {module && module.id !== "programmes" && module.id !== "tournaments" && <section className={`${s.panel} ${s.portalPending}`}><span className={s.kicker}>Next workflow</span><h2>{module.label} is not connected yet</h2><p>This area is ready for the next stage of development. Real records and editing tools will appear here once this workflow is connected.</p><div className={s.rowActions}><a className={s.primary} href="/admin">Back to dashboard</a></div></section>}
       </main>
       <footer className={s.footer}><span>Eindhoven Cricket Club · Administration</span><span>Signed in as {identity.email}</span></footer>
     </div>

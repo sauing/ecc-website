@@ -120,3 +120,28 @@
     gap: 10px;
   }
 }
+
+.tournamentList {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.tournamentEntry {
+  margin-top: 28px;
+  overflow-wrap: anywhere;
+}
+
+.tournamentList .dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+  width: min(660px, calc(100% - 32px));
+}
+
+.deleteTournament {
+  background: #a3212b;
+  border-color: #a3212b;
+}
+
+.deleteTournament:hover {
+  background: #801922;
+}

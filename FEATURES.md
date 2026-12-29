@@ -64,6 +64,8 @@ The public website is deployed on Vercel. Membership, payments and administrativ
 
 ## Tournaments
 
+- [x] `Developed` — Active admins can create, edit, save drafts, publish and delete tournaments. Deletion requires confirmation and removes the event from the public page. The shared Supabase project has the tournament table and deletion policy. Publishing and deletion were tested with isolated records.
+
 - [x] `Developed` — The public Tournaments page uses the same layout for each published tournament. The ECL 15th Edition Indoor Tournament links directly to SportsPlus for registration and payment.
 - [ ] `Demo` — Captain portal: entry status, squad editing, simulated checkout, receipt preview and cancellation/refund-pending state.
 - [ ] `Demo` — Tournament admin: draft creation/publishing, capacity-aware approvals, payment filtering, payment/refund updates, CSV export and email-preview feedback.

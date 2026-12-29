@@ -1,6 +1,12 @@
 # Tournament experience
 
-The public `/tournaments` page renders each entry in `publishedTournaments` using [TournamentCard](../app/tournaments/tournament-card.tsx). When admin publishing is connected, pass the published records to this same template. Each event supplies its own name, poster, date, description, fee and unit, registration deadline and link, venue and address. Keep the approved ECL layout for every event.
+The public `/tournaments` page uses [TournamentCard](../app/tournaments/tournament-card.tsx) for each published event. Active admins can create a tournament, save a private draft, or publish from `/admin?section=tournaments`. Open **Edit tournament** to change details or publish a saved draft. Publishing changes to a live tournament updates its existing card. Leaving the poster field empty keeps the current image.
+
+The [tournament migration](../supabase/migrations/20261229222606_ecc_web_tournaments.sql) requires the ECC staff table and seeds the current ECL event. Supabase recorded it as `20261229224550_ecc_web_tournaments` in the shared project on 29 December 2026. The signed-in local admin portal showed both forms and the public listing showed one ECL event. Draft and publishing tests used an isolated database. The public list refreshes on publication and has a 60-second cache.
+
+On a new database, the site shows the bundled event and the admin page is read-only until the migration is applied.
+
+The [deletion migration](../supabase/migrations/20261229225036_ecc_web_tournament_delete.sql) enables **Delete tournament** for active admins. Supabase recorded it as `20261229225842_ecc_web_tournament_delete` in the shared project on 29 December 2026. The confirmation names the event and its date. Confirming permanently removes that version and its uploaded poster. A published tournament disappears from the public page on the next visit. An edit made after the confirmation opened requires a fresh review.
 
 The prototype team and admin views remain at `/tournaments/team` and `/tournaments/admin`. Their sample records stay separate from the public listing. The notes below describe the original prototype.
 

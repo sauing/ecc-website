@@ -19,6 +19,7 @@ for (const name of ['202611040001_admin_access','202611040002_admin_device_pins'
   await db.exec(await readFile(new URL('../supabase/migrations/'+name+'.sql', import.meta.url), 'utf8'));
 }
 await db.query('insert into public.ecc_web_staff values ($1,\'admin\',true),($2,\'moderator\',true),($3,\'admin\',false)',[admin,moderator,inactive]);
+await db.exec(await readFile(new URL('../supabase/migrations/20261229222606_ecc_web_tournaments.sql', import.meta.url), 'utf8'));
 async function as(role, id='') {
   await db.exec('reset role; set role '+role);
   await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.email',$2,false)",[id,id+'@example.com']);
@@ -71,5 +72,69 @@ test('accidental permissive policies cannot bypass the restrictive ownership or 
   await assert.rejects(profile(admin),/row-level security/);
   await assert.rejects(programme(),/row-level security/);
   assert.equal((await db.query('delete from public.ecc_web_programmes returning id')).rows.length,0);
+});
+const draftId = '00000000-0000-4000-8000-000000000005';
+const createDraft = id => db.query(`
+  insert into public.ecc_web_tournaments
+    (id, name, event_date, deadline, description, fee, fee_unit, registration_url, venue, address,
+     poster_webp, poster_width, poster_height)
+  values ($1, 'Test Cup', '2027-03-20', '2027-03-15', 'Test tournament', 25, 'per team',
+          'https://example.invalid/register', 'Test Ground', 'Test Road', 'UklGRg==', 100, 100)
+  returning published`, [id]);
+
+test('only active admins can create and edit tournaments or see drafts, even with a permissive policy', async () => {
+  await as('authenticated', admin);
+  assert.deepEqual((await createDraft(draftId)).rows, [{ published: false }]);
+  assert.equal((await db.query('select id from public.ecc_web_tournaments')).rows.length, 2);
+  await assert.rejects(db.query('update public.ecc_web_tournaments set updated_by=$1', [member]), /row-level security/);
+
+  await db.exec('reset role; create policy accidental_tournament on public.ecc_web_tournaments for all to anon, authenticated using (true) with check (true)');
+  for (const id of ['', member, moderator, inactive]) {
+    await as(id ? 'authenticated' : 'anon', id);
+    assert.equal((await db.query('select id from public.ecc_web_tournaments')).rows.length, 1);
+    await assert.rejects(db.query('select updated_by from public.ecc_web_tournaments'), /permission denied/);
+    assert.deepEqual((await db.query('select poster_webp from public.ecc_web_tournaments where id=$1', [draftId])).rows, []);
+    await assert.rejects(createDraft('00000000-0000-4000-8000-000000000006'), /permission denied|row-level security/);
+    const edit = () => db.query('update public.ecc_web_tournaments set published=true returning id');
+    if (id) assert.deepEqual((await edit()).rows, []);
+    else await assert.rejects(edit(), /permission denied/);
+  }
+});
+
+test('an admin can publish a draft and edit it without overwriting a newer revision', async () => {
+  await as('authenticated', admin);
+  const save = (revision, fee) => db.query(`
+    update public.ecc_web_tournaments set published=true, fee=$2, revision=revision+1, updated_by=auth.uid()
+    where id=$1 and revision=$3 returning revision`, [draftId, fee, revision]);
+  assert.deepEqual((await save(1, 25)).rows, [{ revision: 2 }]);
+  assert.deepEqual((await save(2, 30)).rows, [{ revision: 3 }]);
+  assert.deepEqual((await save(2, 40)).rows, []);
+  await as('anon');
+  assert.equal((await db.query('select id from public.ecc_web_tournaments')).rows.length, 2);
+  const { rows } = await db.query('select fee, poster_webp from public.ecc_web_tournaments where id=$1', [draftId]);
+  assert.deepEqual(rows, [{ fee: '30.00', poster_webp: 'UklGRg==' }]);
+});
+test('only active admins can delete the selected tournament revision, including after a permissive policy is added', async () => {
+  await db.exec('reset role');
+  await db.exec(await readFile(new URL('../supabase/migrations/20261229225036_ecc_web_tournament_delete.sql', import.meta.url), 'utf8'));
+  const remove = (id, revision) => db.query(
+    'delete from public.ecc_web_tournaments where id=$1 and revision=$2 returning id', [id, revision]
+  );
+  await as('anon');
+  await assert.rejects(remove(draftId, 3), /permission denied/);
+  for (const id of [member, moderator, inactive]) {
+    await as('authenticated', id);
+    assert.deepEqual((await remove(draftId, 3)).rows, []);
+  }
+  await as('authenticated', admin);
+  assert.deepEqual((await remove(draftId, 2)).rows, []);
+  assert.deepEqual((await remove(draftId, 3)).rows, [{ id: draftId }]);
+  assert.deepEqual((await remove(draftId, 3)).rows, []);
+  const privateId = '00000000-0000-4000-8000-000000000007';
+  await createDraft(privateId);
+  assert.deepEqual((await remove(privateId, 1)).rows, [{ id: privateId }]);
+  await as('anon');
+  const { rows } = await db.query('select name from public.ecc_web_tournaments');
+  assert.deepEqual(rows, [{ name: 'ECL 15th Edition Indoor Tournament' }]);
 });
 after(async()=>db.close());
